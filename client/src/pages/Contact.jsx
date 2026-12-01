@@ -41,34 +41,7 @@ const cardVariants = {
     }
 };
 
-const AnimatedIcon = ({ children, type = "float", delay = 0 }) => {
-    const iconVariants = {
-        float: {
-            y: [0, -8, 0],
-            transition: {
-                duration: 1.5,
-                repeat: Infinity,
-                delay,
-                ease: "easeInOut"
-            }
-        },
-        pulse: {
-            scale: [1, 1.1, 1],
-            transition: {
-                duration: 1,
-                repeat: Infinity,
-                delay,
-                ease: "easeInOut"
-            }
-        }
-    };
-
-    return (
-        <motion.div variants={iconVariants} animate={type}>
-            {children}
-        </motion.div>
-    );
-};
+const AnimatedIcon = ({ children }) => children;
 
 const DEPARTMENTS = [
     { name: 'General Support', icon: <FaComments />, color: '#3b82f6' },
@@ -169,7 +142,6 @@ export default function Contact() {
                         className="contact-option"
                         variants={cardVariants}
                         whileHover={{
-                            scale: 1.05,
                             boxShadow: '0 8px 32px rgba(59, 130, 246, 0.15)'
                         }}
                         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
@@ -196,7 +168,6 @@ export default function Contact() {
                         className="contact-option"
                         variants={cardVariants}
                         whileHover={{
-                            scale: 1.05,
                             boxShadow: '0 8px 32px rgba(139, 92, 246, 0.15)'
                         }}
                         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
@@ -223,7 +194,6 @@ export default function Contact() {
                         className="contact-option"
                         variants={cardVariants}
                         whileHover={{
-                            scale: 1.05,
                             boxShadow: '0 8px 32px rgba(16, 185, 129, 0.15)'
                         }}
                         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
@@ -245,7 +215,7 @@ export default function Contact() {
                                 href="#"
                                 aria-label="Facebook"
                                 className="contact-social-icon"
-                                whileHover={{ scale: 1.2, color: '#1877f2' }}
+                                whileHover={{ color: '#1877f2' }}
                                 transition={{ type: 'spring', stiffness: 400 }}
                             >
                                 <FaFacebook />
@@ -254,7 +224,7 @@ export default function Contact() {
                                 href="#"
                                 aria-label="Instagram"
                                 className="contact-social-icon"
-                                whileHover={{ scale: 1.2, color: '#e4405f' }}
+                                whileHover={{ color: '#e4405f' }}
                                 transition={{ type: 'spring', stiffness: 400 }}
                             >
                                 <FaInstagram />
@@ -263,7 +233,7 @@ export default function Contact() {
                                 href="#"
                                 aria-label="Twitter"
                                 className="contact-social-icon"
-                                whileHover={{ scale: 1.2, color: '#1da1f2' }}
+                                whileHover={{ color: '#1da1f2' }}
                                 transition={{ type: 'spring', stiffness: 400 }}
                             >
                                 <FaTwitter />

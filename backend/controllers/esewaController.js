@@ -1,7 +1,5 @@
 const crypto = require('crypto');
 const axios = require('axios');
-const fs = require('fs');
-const path = require('path');
 const Booking = require('../models/Booking');
 
 /**
@@ -33,7 +31,20 @@ exports.initiatePayment = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Booking not found' });
         }
 
-        const amount = booking.deposit || booking.totalAmount;
+        if (String(booking.tenant) !== String(req.session.userId)) {
+            return res.status(403).json({ success: false, message: 'Not authorized to pay for this booking' });
+        }
+        if (booking.status !== 'pending' || booking.paymentStatus !== 'pending') {
+            return res.status(400).json({ success: false, message: 'Booking is not awaiting payment' });
+        }
+        if (!booking.expireAt || new Date() > booking.expireAt) {
+            return res.status(400).json({ success: false, message: 'Booking payment window has expired' });
+        }
+
+        const amount = Number(booking.deposit);
+        if (!Number.isFinite(amount) || amount <= 0) {
+            return res.status(400).json({ success: false, message: 'Booking deposit is invalid' });
+        }
         const transaction_uuid = `${bookingId}-${Date.now()}`;
         const product_code = process.env.ESEWA_PRODUCT_CODE || 'EPAYTEST';
         const secret = process.env.ESEWA_SECRET_KEY;
@@ -107,9 +118,10 @@ exports.verifyPayment = async (req, res) => {
         // eSewa V2 Success Redirect signature is built from ALL fields listed in signed_field_names
         // We must reconstruct the string in the exact order specified in signed_field_names
         const fieldNames = signed_field_names ? signed_field_names.split(',') : [];
-        if (fieldNames.length === 0) {
+        const requiredSignedFields = ['status', 'transaction_uuid', 'total_amount', 'product_code'];
+        if (fieldNames.length === 0 || requiredSignedFields.some(field => !fieldNames.includes(field))) {
             console.log('[eSewa] Error: signed_field_names is missing in callback');
-            return res.status(400).json({ success: false, message: 'Invalid callback data: missing signed_field_names' });
+            return res.status(400).json({ success: false, message: 'Invalid callback data: required fields are not signed' });
         }
 
         const signatureParts = fieldNames.map(fieldName => {
@@ -127,19 +139,30 @@ exports.verifyPayment = async (req, res) => {
         const localSignature = generateSignature(signatureData, secret);
 
         if (localSignature !== signature) {
-            const debugLog = `
---- Verification Mismatch Debug ---
-Time: ${new Date().toISOString()}
-Decoded Data: ${JSON.stringify(decodedData, null, 2)}
-Signature Data String: "${signatureData}"
-Secret Used: "${secret}"
-Local Signature (base64): "${localSignature}"
-Remote Signature (base64): "${signature}"
-----------------------------------
-`;
-            fs.appendFileSync(path.join(__dirname, '../verification_debug.log'), debugLog);
-            console.log('[eSewa] Signature mismatch! Local:', localSignature, 'Remote:', signature);
+            console.warn('[eSewa] Payment callback signature mismatch');
             return res.status(400).json({ success: false, message: 'Verification signature mismatch. Potential security issue.' });
+        }
+
+        const transactionMatch = /^([a-f\d]{24})-\d+$/i.exec(transaction_uuid || '');
+        if (!transactionMatch) {
+            return res.status(400).json({ success: false, message: 'Invalid transaction identifier' });
+        }
+        const booking = await Booking.findById(transactionMatch[1]);
+        if (!booking) {
+            return res.status(404).json({ success: false, message: 'Booking record not found' });
+        }
+        const expectedAmount = Number(booking.deposit);
+        if (booking.paymentToken !== transaction_uuid ||
+            booking.status !== 'pending' ||
+            booking.paymentStatus !== 'pending' ||
+            !booking.expireAt ||
+            new Date() > booking.expireAt) {
+            return res.status(400).json({ success: false, message: 'Booking is not awaiting this payment' });
+        }
+        if (!Number.isFinite(expectedAmount) ||
+            Number(total_amount) !== expectedAmount ||
+            product_code !== (process.env.ESEWA_PRODUCT_CODE || 'EPAYTEST')) {
+            return res.status(400).json({ success: false, message: 'Payment details do not match the booking' });
         }
 
         // Verify with eSewa API (Server-to-Server)
@@ -167,15 +190,23 @@ Remote Signature (base64): "${signature}"
             });
         }
 
-        if (response.data.status === 'COMPLETE') {
-            // Update booking status
-            const bookingId = transaction_uuid.split('-')[0];
-            const booking = await Booking.findById(bookingId).populate('room').populate('tenant').populate('landlord');
+        if (response.data.status === 'COMPLETE' &&
+            (response.data.total_amount === undefined || Number(response.data.total_amount) === expectedAmount) &&
+            (response.data.transaction_uuid === undefined || response.data.transaction_uuid === transaction_uuid)) {
+            const confirmedBooking = await Booking.findOneAndUpdate(
+                {
+                    _id: booking._id,
+                    paymentToken: transaction_uuid,
+                    status: 'pending',
+                    paymentStatus: 'pending',
+                    expireAt: { $gte: new Date() }
+                },
+                { $set: { paymentStatus: 'paid', status: 'confirmed' } },
+                { new: true }
+            ).populate('room').populate('tenant').populate('landlord');
 
-            if (booking) {
-                booking.paymentStatus = 'paid';
-                booking.status = 'confirmed';
-                await booking.save();
+            if (confirmedBooking) {
+                const booking = confirmedBooking;
 
                 // Create Transaction record
                 const Transaction = require('../models/Transaction');
@@ -188,7 +219,7 @@ Remote Signature (base64): "${signature}"
                     tenant: booking.tenant._id,
                     landlord: booking.landlord._id,
                     room: booking.room._id,
-                    amount: total_amount,
+                    amount: expectedAmount,
                     paymentStatus: 'success',
                     paymentMethod: 'esewa',
                     paymentGatewayResponse: {
@@ -236,7 +267,7 @@ Remote Signature (base64): "${signature}"
                     transactionId: transactionId
                 });
             } else {
-                return res.status(404).json({ success: false, message: 'Booking record not found' });
+                return res.status(409).json({ success: false, message: 'Booking is no longer awaiting payment' });
             }
         } else {
             console.log('[eSewa] Verification API fail response:', response.data);

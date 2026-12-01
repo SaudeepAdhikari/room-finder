@@ -13,7 +13,7 @@ const login = async (req, res) => {
     try {
         const { email, password } = req.body;
         const admin = await User.findOne({ email, isAdmin: true });
-        if (!admin || !(await bcrypt.compare(password, admin.password))) {
+        if (!admin || admin.banned || !(await bcrypt.compare(password, admin.password))) {
             return res.status(401).json({ error: 'Invalid admin credentials' });
         }
 
@@ -55,14 +55,32 @@ const logout = (req, res) => {
 };
 
 const authCheck = async (req, res) => {
-    const isAuthenticated = !!(req.session && req.session.adminId);
-    res.json({
-        isAuthenticated,
-        sessionExists: !!req.session,
-        adminIdExists: !!req.session?.adminId,
-        sessionId: req.sessionID,
-        timestamp: new Date().toISOString()
-    });
+    try {
+        let admin = null;
+        if (req.session && req.session.adminId) {
+            admin = await User.findById(req.session.adminId);
+        }
+        const isAuthenticated = !!(admin && admin.isAdmin && !admin.banned);
+        if (req.session && req.session.adminId && !isAuthenticated) {
+            await new Promise(resolve => {
+                req.session.destroy(err => {
+                    if (err) console.error('Failed to invalidate admin session:', err);
+                    resolve();
+                });
+            });
+            res.clearCookie('admin_sid', { path: '/' });
+        }
+        res.json({
+            isAuthenticated,
+            sessionExists: !!req.session,
+            adminIdExists: !!(req.session && req.session.adminId && isAuthenticated),
+            sessionId: req.sessionID,
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        console.error('Admin auth check failed:', error);
+        res.status(500).json({ error: 'Failed to check admin session' });
+    }
 };
 
 const getMe = async (req, res) => {

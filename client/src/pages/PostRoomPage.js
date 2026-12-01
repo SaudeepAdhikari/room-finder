@@ -45,34 +45,7 @@ const cardVariants = {
   }
 };
 
-const AnimatedIcon = ({ children, type = "float", delay = 0 }) => {
-  const iconVariants = {
-    float: {
-      y: [0, -8, 0],
-      transition: {
-        duration: 1.5,
-        repeat: Infinity,
-        delay,
-        ease: "easeInOut"
-      }
-    },
-    pulse: {
-      scale: [1, 1.1, 1],
-      transition: {
-        duration: 1,
-        repeat: Infinity,
-        delay,
-        ease: "easeInOut"
-      }
-    }
-  };
-
-  return (
-    <motion.div variants={iconVariants} animate={type}>
-      {children}
-    </motion.div>
-  );
-};
+const AnimatedIcon = ({ children }) => children;
 
 const BENEFITS = [
   {
@@ -269,11 +242,10 @@ const PostRoomPage = ({ onNavigate }) => {
               animate="visible"
             >
               {/* Animated Icon */}
-              <motion.div
+              <div
                 className="mb-6"
-                variants={itemVariants}
               >
-                <motion.div
+                <div
                   style={{
                     width: 80,
                     height: 80,
@@ -287,25 +259,12 @@ const PostRoomPage = ({ onNavigate }) => {
                     boxShadow: '0 8px 16px rgba(139, 92, 246, 0.2)',
                     border: '3px solid rgba(255, 255, 255, 0.8)',
                   }}
-                  whileHover={{
-                    scale: 1.1,
-                    boxShadow: '0 12px 24px rgba(139, 92, 246, 0.3)'
-                  }}
-                  animate={{
-                    rotate: [0, 5, -5, 0],
-                    scale: [1, 1.05, 1]
-                  }}
-                  transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
                 >
                   <AnimatedIcon type="float" delay={0.5}>
                     🏠
                   </AnimatedIcon>
-                </motion.div>
-              </motion.div>
+                </div>
+              </div>
 
               {/* Title with Gradient */}
               <motion.h1
@@ -369,24 +328,21 @@ const PostRoomPage = ({ onNavigate }) => {
                   }}
                   variants={cardVariants}
                   whileHover={{
-                    scale: 1.05,
                     boxShadow: `0 8px 32px ${benefit.color}22`
                   }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                 >
-                  <motion.div
+                  <div
                     style={{
                       fontSize: '2rem',
                       color: benefit.color,
                       marginBottom: '12px'
                     }}
-                    whileHover={{ scale: 1.2 }}
-                    transition={{ type: 'spring', stiffness: 400 }}
                   >
                     <AnimatedIcon type="pulse" delay={i * 0.2}>
                       {benefit.icon}
                     </AnimatedIcon>
-                  </motion.div>
+                  </div>
                   <motion.h3
                     style={{
                       fontSize: '1.1rem',

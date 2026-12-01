@@ -13,7 +13,7 @@ import {
   FaShower, FaCouch, FaCalendarAlt, FaUserFriends, FaImage,
   FaInfoCircle, FaPencilAlt, FaFileUpload, FaRegCheckCircle,
   FaTimes, FaQuestionCircle, FaPhone, FaEnvelope,
-  FaMapMarkedAlt, FaClipboardList, FaSpinner, FaLocationArrow
+  FaMapMarkedAlt, FaClipboardList, FaLocationArrow
 } from 'react-icons/fa';
 
 const ModernPostRoomForm = () => {
@@ -991,7 +991,7 @@ const ModernPostRoomForm = () => {
                   transition: 'all 0.3s ease'
                 }}
               >
-                {loading ? <FaSpinner style={{ animation: 'spin 1s linear infinite' }} /> : <FaLocationArrow />}
+                <FaLocationArrow aria-hidden="true" />
                 {loading ? 'Locating...' : 'Use Current Location'}
               </button>
               {formData.latitude && formData.longitude && (
@@ -1523,7 +1523,7 @@ const ModernPostRoomForm = () => {
             </button>
 
             <button type="submit" className="submit-button" disabled={isSubmitting}>
-              {isSubmitting ? <FaSpinner className="spinner" /> : 'Post Room'}
+              {isSubmitting ? 'Posting...' : 'Post Room'}
             </button>
           </div>
         </div>

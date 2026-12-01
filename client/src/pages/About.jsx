@@ -52,34 +52,7 @@ const cardVariants = {
     }
 };
 
-const AnimatedIcon = ({ children, type = "float", delay = 0 }) => {
-    const iconVariants = {
-        float: {
-            y: [0, -8, 0],
-            transition: {
-                duration: 1.5,
-                repeat: Infinity,
-                delay,
-                ease: "easeInOut"
-            }
-        },
-        pulse: {
-            scale: [1, 1.1, 1],
-            transition: {
-                duration: 1,
-                repeat: Infinity,
-                delay,
-                ease: "easeInOut"
-            }
-        }
-    };
-
-    return (
-        <motion.div variants={iconVariants} animate={type}>
-            {children}
-        </motion.div>
-    );
-};
+const AnimatedIcon = ({ children }) => children;
 
 export default function About() {
     const { scrollY } = useScroll();
@@ -214,7 +187,6 @@ export default function About() {
                             className="about-milestone-item"
                             variants={cardVariants}
                             whileHover={{
-                                scale: 1.05,
                                 boxShadow: '0 8px 32px rgba(139, 92, 246, 0.15)'
                             }}
                             transition={{ type: 'spring', stiffness: 300, damping: 20 }}

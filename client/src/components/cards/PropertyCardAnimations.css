@@ -41,92 +41,14 @@
   pointer-events: none;
 }
 
-/* Staggered animation for features */
+/* Keep property feature labels static on card hover. */
 .property-features {
   position: relative;
 }
 
-.property-card:hover .feature {
-  animation: featurePop 0.5s forwards;
-}
-
-.property-card:hover .feature:nth-child(1) {
-  animation-delay: 0s;
-}
-
-.property-card:hover .feature:nth-child(2) {
-  animation-delay: 0.1s;
-}
-
-.property-card:hover .feature:nth-child(3) {
-  animation-delay: 0.2s;
-}
-
-@keyframes featurePop {
-  0% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-/* Enhanced favorite button animation */
+/* Favorite icons stay stationary while retaining their color feedback. */
 .favorite-button {
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
-}
-
-.favorite-button:hover {
-  transform: scale(1.15);
-}
-
-.favorite-button.active:hover {
-  animation: heartBeat 1s infinite;
-}
-
-@keyframes heartBeat {
-  0%, 100% {
-    transform: scale(1);
-  }
-  15% {
-    transform: scale(1.15);
-  }
-  30% {
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(1.15);
-  }
-}
-
-/* Tags animation on hover */
-.property-card:hover .tag {
-  animation: tagPulse 2s infinite;
-}
-
-.property-card:hover .tag:nth-child(1) {
-  animation-delay: 0s;
-}
-
-.property-card:hover .tag:nth-child(2) {
-  animation-delay: 0.3s;
-}
-
-.property-card:hover .tag:nth-child(3) {
-  animation-delay: 0.6s;
-}
-
-@keyframes tagPulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.08);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  }
+  transition: background-color 0.3s ease;
 }
 
 /* Zoom effect for property image */

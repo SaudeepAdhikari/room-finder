@@ -58,9 +58,8 @@ const PaymentSuccess = () => {
     if (loading || redirecting) {
         return (
             <div style={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f8fafc' }}>
-                <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+                <div
+                    aria-hidden="true"
                     style={{ width: 50, height: 50, border: '4px solid #e2e8f0', borderTopColor: '#7c3aed', borderRadius: '50%' }}
                 />
                 <p style={{ marginTop: 24, fontSize: 18, color: '#64748b' }}>

@@ -1,18 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaUser, FaLock, FaEnvelope, FaPhone, FaCamera, FaTimes } from 'react-icons/fa';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { FaArrowLeft, FaUser, FaLock, FaEnvelope, FaPhone, FaCamera, FaTimes } from 'react-icons/fa';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 
 import { useUser } from '../context/UserContext';
 import './Login.css';
-
-function Logo() {
-    return (
-        <div className="login-logo">
-            <img src="/logo192.png" alt="SajiloStay Logo" />
-        </div>
-    );
-}
 
 export default function AuthPage({ onNavigate }) {
     const [mode, setMode] = useState('login');
@@ -109,27 +101,80 @@ export default function AuthPage({ onNavigate }) {
     };
 
     return (
-        <div className="login-bg">
+        <main className="login-bg">
             <div className={`login-card ${mode === 'register' ? 'register-mode' : ''}`}>
-                <Logo />
-                <h2 className="login-title">{mode === 'login' ? 'Sign In' : 'Create Account'}</h2>
-                
-                <form onSubmit={handleSubmit} className="login-form" autoComplete="on">
+                <aside className="login-visual">
+                    <Link to="/" className="login-brand" aria-label="SajiloStay home">
+                        <img src="/logo-sajilostay-icon.svg" alt="" />
+                        <span>SajiloStay</span>
+                    </Link>
+                    <div className="login-visual-copy">
+                        <span className="login-visual-kicker">A place to call yours</span>
+                        <h2>Make room for <em>what’s next.</em></h2>
+                        <p>Find a stay that feels right, with a simpler way to discover rooms across Nepal.</p>
+                    </div>
+                    <div className="login-visual-footer">
+                        <span className="login-visual-location"><i /> Thoughtful stays, closer to home</span>
+                        <span className="login-visual-index">01 <i /> 03</span>
+                    </div>
+                </aside>
+
+                <section className="login-content" aria-labelledby="login-title">
+                    <Link to="/" className="login-back-link"><FaArrowLeft /> Back to home</Link>
+                    <div className="login-form-heading">
+                        <span className="login-eyebrow">WELCOME TO SAJILOSTAY</span>
+                        <h1 className="login-title" id="login-title">
+                            {mode === 'login' ? 'Welcome back' : 'Create your account'}
+                        </h1>
+                        <p>
+                            {mode === 'login'
+                                ? 'Sign in to pick up where you left off.'
+                                : 'Join our community and find your next stay.'}
+                        </p>
+                    </div>
+
+                    <div className="login-mode-toggle" role="tablist" aria-label="Account action">
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={mode === 'login'}
+                            className={mode === 'login' ? 'active' : ''}
+                            onClick={() => setMode('login')}
+                        >
+                            Sign in
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={mode === 'register'}
+                            className={mode === 'register' ? 'active' : ''}
+                            onClick={() => setMode('register')}
+                        >
+                            Create account
+                        </button>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="login-form" autoComplete="on">
                     {mode === 'register' && (
                         <>
                             <div className="avatar-upload-container">
-                                <div className="avatar-preview-wrapper" onClick={() => fileInputRef.current.click()}>
+                                <button
+                                    type="button"
+                                    className="avatar-preview-wrapper"
+                                    onClick={() => fileInputRef.current.click()}
+                                    aria-label={avatarPreview ? 'Change profile photo' : 'Upload profile photo'}
+                                >
                                     {avatarPreview ? (
                                         <img src={avatarPreview} alt="Avatar preview" className="avatar-preview-img" />
                                     ) : (
                                         <div className="avatar-placeholder">
                                             <FaCamera className="camera-icon" />
-                                            <span>Upload Avatar</span>
+                                            <span>Add a photo</span>
                                         </div>
                                     )}
-                                </div>
+                                </button>
                                 {avatarPreview && (
-                                    <button type="button" className="remove-avatar-btn" onClick={removeAvatar}>
+                                    <button type="button" className="remove-avatar-btn" onClick={removeAvatar} aria-label="Remove profile photo">
                                         <FaTimes />
                                     </button>
                                 )}
@@ -245,8 +290,8 @@ export default function AuthPage({ onNavigate }) {
                         )}
                     </div>
 
-                    {error && <div className="login-error animation-shake">{error}</div>}
-                    {success && <div className="login-success animation-fade-in">{success}</div>}
+                    {error && <div className="login-error animation-shake" role="alert">{error}</div>}
+                    {success && <div className="login-success animation-fade-in" role="status">{success}</div>}
                     
                     <button
                         type="submit"
@@ -257,21 +302,20 @@ export default function AuthPage({ onNavigate }) {
                     </button>
                 </form>
 
-                <div className="login-links">
-                    {mode === 'login' ? (
-                        <>
-                            <span>New here?</span>
-                            <button className="login-link-btn" onClick={() => setMode('register')}>Create Account</button>
-                        </>
-                    ) : (
-                        <>
-                            <span>Already joined?</span>
-                            <button className="login-link-btn" onClick={() => setMode('login')}>Sign In</button>
-                        </>
-                    )}
-                </div>
+                    <div className="login-links">
+                        <span>{mode === 'login' ? 'New to SajiloStay?' : 'Already have an account?'}</span>
+                        <button
+                            type="button"
+                            className="login-link-btn"
+                            onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+                        >
+                            {mode === 'login' ? 'Create an account' : 'Sign in'}
+                        </button>
+                    </div>
+                    <p className="login-terms">By continuing, you agree to our terms and privacy policy.</p>
+                </section>
             </div>
-        </div>
+        </main>
     );
 }
  

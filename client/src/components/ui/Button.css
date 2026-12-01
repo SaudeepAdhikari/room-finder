@@ -281,7 +281,6 @@
 .btn-spinner svg {
   width: 1em;
   height: 1em;
-  animation: spin 1s linear infinite;
 }
 
 .btn-sm .btn-spinner {
@@ -291,11 +290,6 @@
 .btn-lg .btn-spinner,
 .btn-xl .btn-spinner {
   right: 1rem;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 
 /* ===== GLASSMORPHISM BACKGROUND ===== */

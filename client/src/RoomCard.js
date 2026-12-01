@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 
-import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { toggleWishlistItem } from './api';
 import { useToast } from './context/ToastContext';
 
@@ -105,11 +105,9 @@ function RoomCard({ room }) {
         }}>✔ Verified</span>
       )}
       {/* Favorites button */}
-      <motion.button
+      <button
         onClick={handleFavoriteClick}
         aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
-        whileTap={{ scale: 1.3 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 10 }}
         style={{
           position: 'absolute',
           top: 14,
@@ -133,19 +131,8 @@ function RoomCard({ room }) {
         onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px #a855f7'}
         onBlur={e => e.currentTarget.style.boxShadow = favorite ? '0 2px 12px #ec4899cc' : '0 2px 8px #0001'}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={favorite ? 'filled' : 'empty'}
-            initial={{ scale: 0.7, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.7, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-            style={{ display: 'inline-block' }}
-          >
-            {favorite ? '💖' : '🤍'}
-          </motion.span>
-        </AnimatePresence>
-      </motion.button>
+        <span>{favorite ? '💖' : '🤍'}</span>
+      </button>
       <div className="room-card-image zoom-on-hover">
         <img src={img || "https://cdn.jsdelivr.net/gh/SaudeepAdhikari/room-finder-assets@main/placeholder-img.jpg"} alt={title} />
         {/* Glare effect */}

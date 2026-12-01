@@ -287,8 +287,14 @@ router.get('/:id', requireAuth, async (req, res) => {
     }
 });
 
-// SDPVA: Verify Payment Endpoint
+// Mock payment confirmation is available only in explicitly isolated test runs.
 router.post('/verify-payment', requireAuth, async (req, res) => {
+    if (process.env.NODE_ENV !== 'test' || process.env.ENABLE_MOCK_PAYMENTS !== 'true') {
+        return res.status(410).json({
+            error: 'Mock payment confirmation is disabled. Use a configured payment gateway.'
+        });
+    }
+
     try {
         const { token, amount } = req.body;
 
@@ -298,20 +304,21 @@ router.post('/verify-payment', requireAuth, async (req, res) => {
             return res.status(404).json({ error: "Invalid payment token" });
         }
 
-        if (booking.status === 'confirmed') {
-            return res.status(400).json({ error: "Booking already confirmed" });
+        if (String(booking.tenant) !== String(req.session.userId)) {
+            return res.status(403).json({ error: 'Not authorized' });
         }
 
-        if (new Date() > booking.expireAt) {
+        if (booking.status !== 'pending' || booking.paymentStatus !== 'pending') {
+            return res.status(400).json({ error: "Booking is not awaiting payment" });
+        }
+
+        if (!booking.expireAt || new Date() > booking.expireAt) {
             booking.status = 'cancelled'; // or 'expired' if enum supports it. Schema has 'cancelled'
             await booking.save();
             return res.status(400).json({ error: "Payment time expired. Booking cancelled." });
         }
 
-        // Virtual payment verification
-        // In real world, 'amount' comes from payment gateway callback.
-        // Here we simulate user sending amount.
-        if (parseFloat(amount) >= booking.deposit) {
+        if (Number.isFinite(Number(amount)) && Number(amount) >= booking.deposit) {
             booking.status = 'confirmed';
             booking.paymentStatus = 'paid'; // partial/deposit paid
             await booking.save();

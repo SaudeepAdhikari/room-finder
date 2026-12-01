@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import './styles/index.css';
 import './utils/animations.css';
 import App from './App';
+import './styles/evergreen-theme.css';
 import { } from './utils/animations';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

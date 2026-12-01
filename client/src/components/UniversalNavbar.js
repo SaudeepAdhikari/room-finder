@@ -17,6 +17,9 @@ export default function UniversalNavbar() {
     const { user, logout } = useUser();
     const dropdownRef = useRef();
     const [searchOpen, setSearchOpen] = useState(false);
+    const currentSearchParams = new URLSearchParams(location.search);
+    const parsedMaxPrice = Number(currentSearchParams.get('maxPrice'));
+    const parsedGuests = Number(currentSearchParams.get('guests'));
 
     // Close dropdown on outside click
     useEffect(() => {
@@ -50,7 +53,9 @@ export default function UniversalNavbar() {
     return (
         <header className={`wc-navbar ${scrolled ? 'scrolled' : ''}`}>
             <div className="wc-navbar-inner">
-                <Link to="/" className="wc-navbar-logo">SajiloStay <span className="wc-navbar-logo-tag">Nepal</span></Link>
+                <Link to="/" className="wc-navbar-logo" aria-label="SajiloStay home">
+                    <img src="/logo-sajilostay-compact.svg" alt="SajiloStay — Find Your Perfect Room" />
+                </Link>
                 <nav className={`wc-navbar-links ${mobileOpen ? 'open' : ''}`}>
                     <Link to="/" className={location.pathname === '/' ? 'active' : ''}>Home</Link>
                     <Link to="/about" className={location.pathname === '/about' ? 'active' : ''}>About</Link>
@@ -129,49 +134,44 @@ export default function UniversalNavbar() {
             </div>
             {/* Search Panel Below Navbar */}
             {searchOpen && (
-                <div className="wc-navbar-search-panel" style={{
-                    width: '100%',
-                    background: 'rgba(255,255,255,0.98)',
-                    boxShadow: '0 8px 32px #7c3aed22',
-                    borderBottomLeftRadius: 24,
-                    borderBottomRightRadius: 24,
-                    padding: '2.5rem 0 2rem 0',
-                    position: 'relative',
-                    zIndex: 1200,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    animation: 'fadeInDown 0.25s cubic-bezier(0.4,0,0.2,1)'
-                }}>
+                <div className="wc-navbar-search-panel" role="region" aria-label="Room search">
                     <button
+                        type="button"
+                        className="wc-navbar-search-close"
                         onClick={() => setSearchOpen(false)}
                         aria-label="Close search panel"
-                        style={{
-                            position: 'absolute',
-                            top: 18,
-                            right: 36,
-                            background: 'none',
-                            border: 'none',
-                            fontSize: 28,
-                            color: '#7c3aed',
-                            cursor: 'pointer',
-                            zIndex: 1300
-                        }}
                     >
                         <FaTimes />
                     </button>
-                    <h2 style={{ fontWeight: 800, fontSize: '2rem', color: '#7c3aed', marginBottom: '1.5rem', letterSpacing: '-1px' }}>Find Your Perfect Room</h2>
-                    <div style={{ width: '100%', maxWidth: 900 }}>
-                        <div style={{ width: '100%', maxWidth: 900 }}>
+                    <div className="wc-navbar-search-inner">
+                        <span className="wc-navbar-search-eyebrow">DISCOVER YOUR NEXT STAY</span>
+                        <h2 className="wc-navbar-search-title" id="room-search-title">Find a room that feels like home</h2>
+                        <p className="wc-navbar-search-description">Search by location, budget, guest count, and the details that matter to you.</p>
+                        <div className="wc-navbar-search-form">
                             <AdvancedSearchFilter
+                                initialFilters={{
+                                    location: currentSearchParams.get('search') || '',
+                                    maxPrice: Number.isFinite(parsedMaxPrice) && parsedMaxPrice >= 1000
+                                        ? Math.min(parsedMaxPrice, 100000)
+                                        : 100000,
+                                    guests: {
+                                        adults: Number.isInteger(parsedGuests) && parsedGuests >= 1 && parsedGuests <= 6
+                                            ? parsedGuests
+                                            : 1
+                                    },
+                                    tags: currentSearchParams.getAll('amenity')
+                                }}
                                 onSearch={(filters) => {
                                     const params = new URLSearchParams();
-                                    if (filters.location) params.append('search', filters.location);
-                                    // if (filters.priceRange) ... (can implement price filter later if needed)
+                                    const query = filters.location.trim();
+                                    if (query) params.set('search', query);
+                                    if (filters.maxPrice < 100000) params.set('maxPrice', String(filters.maxPrice));
+                                    if (filters.guests.adults > 1) params.set('guests', String(filters.guests.adults));
+                                    filters.tags.forEach((tag) => params.append('amenity', tag));
                                     setSearchOpen(false);
-                                    navigate(`/listings?${params.toString()}`);
+                                    const queryString = params.toString();
+                                    navigate(queryString ? `/listings?${queryString}` : '/listings');
                                 }}
-                                variant="horizontal"
                             />
                         </div>
                     </div>

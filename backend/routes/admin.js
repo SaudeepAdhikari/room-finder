@@ -51,7 +51,7 @@ router.post('/logout', adminController.logout);
 router.get('/auth-check', adminController.authCheck);
 router.get('/me', requireAdminAuth, adminController.getMe);
 router.put('/me', requireAdminAuth, adminController.updateMe);
-router.get('/debug-session', adminController.debugSession);
+router.get('/debug-session', requireAdminAuth, adminController.debugSession);
 
 // User Management Routes
 router.get('/users', requireAdminAuth, adminController.getUsers);

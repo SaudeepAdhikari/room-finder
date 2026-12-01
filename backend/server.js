@@ -1,11 +1,12 @@
 const path = require('path');
 const fs = require('fs');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
+const { createAllowedOrigins, normalizeOrigin } = require('./utils/corsOriginPolicy');
 
 // Import all models to ensure they're registered
 require('./models/User');
@@ -30,29 +31,28 @@ app.set('trust proxy', 1);
 // Bind the backend explicitly to port 5000 for local development per request.
 const PORT = process.env.PORT || 5000;
 
-// Configure CORS origin. Set ALLOW_ALL_ORIGINS=true to allow all origins (useful for quick testing).
-// Default client URL remains localhost:3000 for CRA dev server.
-const CLIENT_URL = process.env.CLIENT_URL || process.env.REACT_APP_CLIENT_URL || 'http://localhost:3000';
-const ALLOW_ALL_ORIGINS = process.env.ALLOW_ALL_ORIGINS === 'true';
+const isProduction = process.env.NODE_ENV === 'production';
+if (isProduction && (!process.env.SESSION_SECRET || !process.env.ADMIN_SESSION_SECRET)) {
+    throw new Error('SESSION_SECRET and ADMIN_SESSION_SECRET must be configured in production.');
+}
+const allowedOrigins = createAllowedOrigins(process.env);
 
-app.use(cors({
-    // When ALLOW_ALL_ORIGINS=true, allow any origin (cors will echo request origin).
-    // Otherwise, use CLIENT_URL. Explicitly check for localhost:3000 as well.
+const corsOptions = {
     origin: (origin, callback) => {
-        if (ALLOW_ALL_ORIGINS || !origin || origin === CLIENT_URL || origin.includes('localhost:3000')) {
+        if (!origin || allowedOrigins.has(normalizeOrigin(origin))) {
             callback(null, true);
         } else {
             callback(new Error('Not allowed by CORS'));
         }
     },
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
-    exposedHeaders: ['Set-Cookie'],
-}));
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+};
+app.use(cors(corsOptions));
 
 // Enable preflight for all routes
-app.options('*', cors());
+app.options('*', cors(corsOptions));
 // Support JSON requests with increased limit for larger payloads
 app.use(express.json({ limit: '50mb' }));
 // Support URL-encoded bodies
@@ -73,8 +73,8 @@ const userSession = session({
     }),
     cookie: {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax',
         maxAge: 1000 * 60 * 60 * 24, // 1 day
         path: '/'
     },
@@ -97,8 +97,8 @@ const adminSession = session({
     }),
     cookie: {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax',
         maxAge: 1000 * 60 * 60 * 24, // 1 day
         path: '/'
     },
@@ -115,6 +115,17 @@ app.use((req, res, next) => {
 // Use admin session for all /api/admin routes
 app.use('/api/admin', (req, res, next) => {
     adminSession(req, res, next);
+});
+
+// Cookie-authenticated state changes must originate from a configured client.
+app.use((req, res, next) => {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+
+    const requestOrigin = req.get('origin') || normalizeOrigin(req.get('referer') || '');
+    if (!requestOrigin || !allowedOrigins.has(normalizeOrigin(requestOrigin))) {
+        return res.status(403).json({ error: 'Request origin is not allowed' });
+    }
+    next();
 });
 
 // Session cleanup middleware
@@ -315,6 +326,6 @@ if (require.main === module) {
     const HOST = process.env.HOST || '0.0.0.0';
     app.listen(PORT, HOST, () => {
         console.log(`🚀 Server listening on http://${HOST}:${PORT}`);
-        console.log(`   CORS origin: ${ALLOW_ALL_ORIGINS ? 'ALL (ALLOW_ALL_ORIGINS=true)' : CLIENT_URL}`);
+        console.log(`   CORS origins: ${Array.from(allowedOrigins).join(', ')}`);
     });
 }

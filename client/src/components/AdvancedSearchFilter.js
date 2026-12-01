@@ -16,7 +16,7 @@ const AdvancedSearchFilter = ({
   // Main search state
   const [filters, setFilters] = useState({
     location: '',
-    maxPrice: 50000,
+    maxPrice: 100000,
     guests: {
       adults: 1
     },
@@ -76,7 +76,8 @@ const AdvancedSearchFilter = ({
     };
   }, []);
 
-  const handleSearch = () => {
+  const handleSearch = (event) => {
+    event.preventDefault();
     if (onSearch) {
       onSearch(filters);
     }
@@ -95,13 +96,15 @@ const AdvancedSearchFilter = ({
   const adultsOptions = [1, 2, 3, 4, 5, 6];
 
   return (
-    <div className="modern-room-search">
+    <form className="modern-room-search" onSubmit={handleSearch}>
       <div className="modern-search-bar">
         {/* Location Field */}
         <div className="modern-location-field" ref={locationFieldRef}>
           <input
             type="text"
             placeholder="Where are you going?"
+            aria-label="Search by city or neighborhood"
+            autoComplete="off"
             value={filters.location}
             onChange={(e) => {
               setFilters(prev => ({ ...prev, location: e.target.value }));
@@ -115,10 +118,13 @@ const AdvancedSearchFilter = ({
 
           {/* Location dropdown with suggestions */}
           {showLocationDropdown && (
-            <div className="location-dropdown">
+            <div className="location-dropdown" role="listbox" aria-label="Suggested locations">
               {locationSuggestions.length > 0 ? (
                 locationSuggestions.map(city => (
-                  <div
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={filters.location === city.name}
                     key={city.id}
                     className="location-item"
                     onClick={() => {
@@ -133,7 +139,7 @@ const AdvancedSearchFilter = ({
                       <div className="location-name">{city.name}</div>
                       <div className="location-country">{city.country}</div>
                     </div>
-                  </div>
+                  </button>
                 ))
               ) : (
                 <div style={{ padding: '10px 15px', color: '#aaa' }}>No cities found</div>
@@ -148,7 +154,7 @@ const AdvancedSearchFilter = ({
           <div className="modern-price-slider-group" style={{ flex: 1, padding: '0 20px' }}>
             <div className="slider-label" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 13, fontWeight: 600 }}>
               <span>Max Monthly Budget</span>
-              <span style={{ color: '#7c3aed' }}>Rs {filters.maxPrice.toLocaleString()}</span>
+              <span>Rs {filters.maxPrice.toLocaleString()}</span>
             </div>
             <input
               type="range"
@@ -156,23 +162,25 @@ const AdvancedSearchFilter = ({
               max="100000"
               step="500"
               value={filters.maxPrice}
+              aria-label="Maximum monthly budget"
               onChange={(e) => setFilters(prev => ({ ...prev, maxPrice: parseInt(e.target.value) }))}
-              style={{ width: '100%', cursor: 'pointer', accentColor: '#7c3aed' }}
+              style={{ width: '100%', cursor: 'pointer', accentColor: '#596247' }}
             />
           </div>
 
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 15, padding: '0 20px' }}>
             {['Student Friendly', 'Pet Friendly', 'Attached Bath', 'Parking'].map(tag => (
               <button
+                type="button"
                 key={tag}
                 onClick={() => toggleTag(tag)}
                 style={{
                   padding: '6px 14px',
                   borderRadius: 20,
                   border: '1.5px solid',
-                  borderColor: filters.tags.includes(tag) ? '#7c3aed' : '#e2e8f0',
-                  background: filters.tags.includes(tag) ? '#f5f3ff' : 'transparent',
-                  color: filters.tags.includes(tag) ? '#7c3aed' : '#64748b',
+                  borderColor: filters.tags.includes(tag) ? '#596247' : '#e2e1d8',
+                  background: filters.tags.includes(tag) ? '#eeede6' : 'transparent',
+                  color: filters.tags.includes(tag) ? '#39402d' : '#74776d',
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -192,19 +200,25 @@ const AdvancedSearchFilter = ({
         <div className="adults-search-row">
           {/* Adults Dropdown */}
           <div className="modern-adults-dropdown" ref={adultsDropdownRef}>
-            <div
+            <button
+              type="button"
               className="modern-adults-selector"
               onClick={() => setAdultsDropdownOpen(!adultsDropdownOpen)}
+              aria-haspopup="listbox"
+              aria-expanded={adultsDropdownOpen}
             >
               <FaUsers className="adults-icon" />
               <span>{filters.guests.adults} adults</span>
               <FaChevronDown className={`chevron ${adultsDropdownOpen ? 'open' : ''}`} />
-            </div>
+            </button>
 
             {adultsDropdownOpen && (
-              <div className="adults-dropdown-menu">
+              <div className="adults-dropdown-menu" role="listbox" aria-label="Number of guests">
                 {adultsOptions.map(num => (
-                  <div
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={filters.guests.adults === num}
                     key={num}
                     className={`adults-dropdown-item ${filters.guests.adults === num ? 'selected' : ''}`}
                     onClick={() => {
@@ -216,7 +230,7 @@ const AdvancedSearchFilter = ({
                     }}
                   >
                     {num} adults
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -225,14 +239,14 @@ const AdvancedSearchFilter = ({
           {/* Search Button */}
           <button
             className="search-button"
-            onClick={handleSearch}
+            type="submit"
           >
             <FaSearch />
             <span>Find Rooms</span>
           </button>
         </div>
       </div>
-    </div>
+    </form>
   );
 };
 

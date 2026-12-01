@@ -10,7 +10,9 @@ import {
   FaHeart,
   FaGlobe,
   FaPhone,
-  FaEnvelope
+  FaEnvelope,
+  FaArrowRight,
+  FaSearch
 } from 'react-icons/fa';
 const Footer = ({
   className = '',
@@ -109,7 +111,7 @@ const Footer = ({
           {/* Company Info Section */}
           <div className="footer-brand">
             <div className="footer-logo">
-              <span className="logo-icon">🏠</span>
+              <img className="footer-logo-icon" src="/logo-sajilostay-icon.svg" alt="" />
               <span className="logo-text">{companyName}</span>
             </div>
             <p className="footer-description">{companyDescription}</p>
@@ -213,6 +215,19 @@ const Footer = ({
               </p>
             </div>
           )}
+        </div>
+      </div>
+
+      <div className="footer-container">
+        <div className="footer-cta">
+          <span className="footer-cta-icon"><FaSearch aria-hidden="true" /></span>
+          <div className="footer-cta-copy">
+            <h3>Looking for a place to call home?</h3>
+            <p>Find a room that fits your next chapter.</p>
+          </div>
+          <a className="footer-cta-link" href="/listings">
+            Explore rooms <FaArrowRight aria-hidden="true" />
+          </a>
         </div>
       </div>
 
